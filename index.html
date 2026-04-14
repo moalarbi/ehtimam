@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#080e0a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>اهتمام — نظام تسجيل الإيرادات</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ─── LOADING ──────────────────────────────────── -->
+<div id="loadingOverlay"><div class="spinner"></div></div>
+
+<!-- ─── TOAST ─────────────────────────────────────── -->
+<div id="toast"></div>
+
+<!-- ══════════════════════════════════════════════════
+     SCREEN: LOGIN
+     ══════════════════════════════════════════════ -->
+<div id="loginScreen" class="screen active">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="logo-icon">🌿</div>
+      <h1 id="appNameEl">اهتمام</h1>
+      <p id="appSubtitleEl">نظام تسجيل الإيرادات اليومية</p>
+    </div>
+
+    <div class="form-group">
+      <label id="passLabel">كلمة المرور</label>
+      <input type="password" id="passwordInput" placeholder="••••••••" autocomplete="current-password">
+    </div>
+
+    <button class="btn btn-primary btn-block" onclick="login()" id="loginBtn">
+      <span id="loginBtnText">دخول</span>
+    </button>
+
+    <div style="text-align:center; margin-top:1.2rem;">
+      <button class="lang-btn" onclick="toggleLang()" style="font-size:0.8rem; padding:0.4rem 1rem;">
+        🌐 EN / عر
+      </button>
+    </div>
+
+    <div id="loginError" style="margin-top:0.8rem; text-align:center; font-size:0.82rem; color:var(--red); display:none;"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     SCREEN: DRIVER DASHBOARD
+     ══════════════════════════════════════════════ -->
+<div id="driverScreen" class="screen">
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-brand">
+      <span id="driverNameDisplay">السائق</span>
+      اهتمام
+    </div>
+    <div class="nav-actions">
+      <button class="lang-btn" onclick="toggleLang()">🌐</button>
+      <button class="btn btn-sm btn-outline" onclick="logout()" id="logoutBtn1">خروج</button>
+    </div>
+  </nav>
+
+  <div class="content">
+
+    <!-- ─── INPUT FORM ─────────────────────────── -->
+    <div class="card">
+      <div class="card-title" id="addSessionTitle">إضافة جلسة</div>
+
+      <!-- Date + Employee -->
+      <div class="field-row">
+        <div class="field-group">
+          <label id="dateLabel">التاريخ</label>
+          <input type="date" id="entryDate">
+        </div>
+        <div class="field-group">
+          <label id="empLabel">الموظف</label>
+          <select id="employeeSelect">
+            <option value="" id="selectEmpOpt">اختر موظف...</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Payment Methods -->
+      <div class="section-title" id="payMethodTitle">طريقة الدفع</div>
+      <div class="payment-grid">
+        <button class="pay-btn selected" data-pay="Cash" onclick="selectPayment(this)">
+          <span class="pay-icon">💵</span>
+          <span id="payCash">كاش</span>
+        </button>
+        <button class="pay-btn" data-pay="Card" onclick="selectPayment(this)">
+          <span class="pay-icon">💳</span>
+          <span id="payCard">بطاقة</span>
+        </button>
+        <button class="pay-btn" data-pay="App" onclick="selectPayment(this)">
+          <span class="pay-icon">📱</span>
+          <span id="payApp">تطبيق</span>
+        </button>
+        <button class="pay-btn" data-pay="Wallet" onclick="selectPayment(this)">
+          <span class="pay-icon">👛</span>
+          <span id="payWallet">محفظة</span>
+        </button>
+      </div>
+
+      <!-- Service Amount -->
+      <div class="section-title" id="serviceTitle">مبلغ الخدمة</div>
+      <div class="field-group" style="margin-bottom:0.6rem;">
+        <div class="amount-input-wrap">
+          <input type="number" id="serviceAmount" placeholder="0" min="0" inputmode="numeric">
+          <span class="currency" id="currencyLabel">ريال</span>
+        </div>
+      </div>
+
+      <!-- Quick Amounts -->
+      <div class="quick-amounts">
+        <button class="quick-btn" onclick="addQuick(100)">+100</button>
+        <button class="quick-btn" onclick="addQuick(150)">+150</button>
+        <button class="quick-btn" onclick="addQuick(200)">+200</button>
+        <button class="quick-btn" onclick="addQuick(300)">+300</button>
+      </div>
+
+      <!-- Tip Amount -->
+      <div class="field-group" style="margin-bottom:0.75rem;">
+        <label id="tipLabel">البقشيش (اختياري)</label>
+        <input type="number" id="tipAmount" placeholder="0" min="0" inputmode="numeric">
+      </div>
+
+      <!-- Add Button -->
+      <button class="btn btn-primary btn-block" onclick="addSession()" id="addSessionBtn">
+        ➕ <span id="addBtnText">إضافة للقائمة</span>
+      </button>
+    </div>
+
+    <!-- ─── CURRENT ENTRIES ──────────────────── -->
+    <div id="entriesSection">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.6rem;">
+        <div class="section-title" style="margin:0;" id="currentEntriesTitle">الإدخالات الحالية</div>
+        <span class="badge badge-green" id="entriesCountBadge">0</span>
+      </div>
+
+      <div id="sessionsList">
+        <div class="empty-state">
+          <span class="empty-icon">📋</span>
+          <span id="emptyText">لا توجد إدخالات بعد</span>
+        </div>
+      </div>
+
+      <!-- Total -->
+      <div class="total-bar" id="totalBar" style="display:none;">
+        <span class="t-label" id="totalLabel">الإجمالي</span>
+        <span class="t-value" id="totalDisplay">0 ريال</span>
+      </div>
+
+      <!-- Actions -->
+      <div class="action-row" id="actionRow" style="display:none;">
+        <button class="btn btn-primary btn-lg" onclick="submitAll()" id="submitBtn">
+          ✅ <span id="submitBtnText">إرسال الكل</span>
+        </button>
+        <button class="btn btn-danger" onclick="clearAll()" id="clearBtn">
+          🗑 <span id="clearBtnText">مسح الكل</span>
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     SCREEN: ADMIN DASHBOARD
+     ══════════════════════════════════════════════ -->
+<div id="adminScreen" class="screen">
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-brand">
+      <span id="adminSubtitle">لوحة الإدارة</span>
+      اهتمام
+    </div>
+    <div class="nav-actions">
+      <button class="lang-btn" onclick="toggleLang()">🌐</button>
+      <button class="btn btn-sm btn-outline" onclick="logout()" id="logoutBtn2">خروج</button>
+    </div>
+  </nav>
+
+  <div class="content wide">
+
+    <!-- ─── TABS ───────────────────────────────── -->
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="showTab('overview')" id="tabOverview">الإيرادات</button>
+      <button class="tab-btn" onclick="showTab('monthly')"  id="tabMonthly">تحليل شهري</button>
+    </div>
+
+    <!-- ─── TAB: OVERVIEW ───────────────────── -->
+    <div class="tab-pane active" id="paneOverview">
+
+      <!-- Filters -->
+      <div class="card">
+        <div class="card-title" id="filtersTitle">الفلاتر</div>
+        <div class="filters-grid">
+          <div>
+            <label style="font-size:0.72rem;color:var(--text3);display:block;margin-bottom:0.3rem;" id="fromLabel">من</label>
+            <input type="date" id="filterFrom">
+          </div>
+          <div>
+            <label style="font-size:0.72rem;color:var(--text3);display:block;margin-bottom:0.3rem;" id="toLabel">إلى</label>
+            <input type="date" id="filterTo">
+          </div>
+          <div>
+            <label style="font-size:0.72rem;color:var(--text3);display:block;margin-bottom:0.3rem;" id="driverLabel">السائق</label>
+            <select id="filterDriver">
+              <option value="" id="allDriversOpt">الكل</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:0.72rem;color:var(--text3);display:block;margin-bottom:0.3rem;" id="empFilterLabel">الموظف</label>
+            <input type="text" id="filterEmployee" placeholder="اسم الموظف...">
+          </div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="loadDashboard()" id="applyFiltersBtn">🔍 تطبيق</button>
+        <button class="btn btn-outline btn-sm" onclick="resetFilters()" style="margin-right:0.5rem;" id="resetFiltersBtn">↺ إعادة</button>
+      </div>
+
+      <!-- KPIs -->
+      <div class="kpi-grid">
+        <div class="kpi-card highlight">
+          <div class="kpi-label" id="kpiTotalRevLabel">إجمالي الإيرادات</div>
+          <div class="kpi-value" id="kpiTotalRev">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label" id="kpiSessionsLabel">عدد الجلسات</div>
+          <div class="kpi-value text" id="kpiSessions">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label" id="kpiTipsLabel">إجمالي البقشيش</div>
+          <div class="kpi-value amber" id="kpiTips">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label" id="kpiCashLabel">كاش</div>
+          <div class="kpi-value" id="kpiCash">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label" id="kpiCardLabel">بطاقة</div>
+          <div class="kpi-value blue" id="kpiCard">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label" id="kpiAppLabel">تطبيق</div>
+          <div class="kpi-value purple" id="kpiApp">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label" id="kpiWalletLabel">محفظة</div>
+          <div class="kpi-value" id="kpiWallet">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label" id="kpiAvgLabel">متوسط الجلسة</div>
+          <div class="kpi-value amber" id="kpiAvg">0</div>
+        </div>
+      </div>
+
+      <!-- Entries Table -->
+      <div class="section-title" id="latestEntriesTitle">آخر الإدخالات</div>
+      <div class="table-wrap">
+        <table id="entriesTable">
+          <thead>
+            <tr>
+              <th id="thDate">التاريخ</th>
+              <th id="thDriver">السائق</th>
+              <th id="thEmployee">الموظف</th>
+              <th id="thPayment">الدفع</th>
+              <th id="thService">الخدمة</th>
+              <th id="thTip">بقشيش</th>
+              <th id="thTotal">الإجمالي</th>
+            </tr>
+          </thead>
+          <tbody id="entriesBody">
+            <tr><td colspan="7" style="text-align:center;padding:2rem;color:var(--text3);" id="noDataText">لا توجد بيانات</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ─── TAB: MONTHLY ───────────────────── -->
+    <div class="tab-pane" id="paneMonthly">
+
+      <div class="card">
+        <div class="card-title" id="monthlyTitle">إيرادات الموظفين الشهرية</div>
+        <div class="month-row">
+          <input type="month" id="monthPicker">
+          <button class="btn btn-primary btn-sm" onclick="loadMonthly()" id="loadMonthlyBtn">📊 عرض</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table id="monthlyTable">
+          <thead>
+            <tr>
+              <th id="mthEmployee">الموظف</th>
+              <th id="mthService">الخدمات</th>
+              <th id="mthTips">البقشيش</th>
+              <th id="mthTotal">الإجمالي</th>
+              <th id="mthSessions">الجلسات</th>
+            </tr>
+          </thead>
+          <tbody id="monthlyBody">
+            <tr><td colspan="5" style="text-align:center;padding:2rem;color:var(--text3);" id="noMonthText">اختر شهراً وانقر عرض</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ─── SCRIPTS ─────────────────────────────────── -->
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
